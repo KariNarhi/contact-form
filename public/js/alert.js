@@ -1,11 +1,7 @@
-// Close button on every alert; success alerts also fade out after 5 s.
+// Close button on every alert (Bootstrap's .fade transition, no Bootstrap JS needed).
 document.querySelectorAll('.alert').forEach((alert) => {
-    const close = () => {
-        alert.classList.remove('show'); // Bootstrap .fade transition
+    alert.querySelector('.btn-close')?.addEventListener('click', () => {
+        alert.classList.remove('show');
         setTimeout(() => alert.remove(), 150);
-    };
-    alert.querySelector('.btn-close')?.addEventListener('click', close);
-    if (alert.classList.contains('alert-success')) {
-        setTimeout(close, 5000);
-    }
+    });
 });

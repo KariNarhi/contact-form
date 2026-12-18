@@ -7,29 +7,9 @@ use Kari\ContactForm\Csrf;
 use Kari\ContactForm\Mailer;
 use Kari\ContactForm\RateLimiter;
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../src/bootstrap.php';
 
-// .env is optional; variables exported in the shell win over it.
-Dotenv\Dotenv::createUnsafeImmutable(dirname(__DIR__))->safeLoad();
-
-// Page needs the Bootswatch stylesheet (+ its Google font and data: SVG icons) and its own /js/alert.js.
-header("Content-Security-Policy: default-src 'none'; style-src https://cdn.jsdelivr.net https://fonts.googleapis.com; "
-    . "font-src https://fonts.gstatic.com; img-src data:; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
-header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: same-origin');
-
-session_start([
-    'cookie_httponly' => true,
-    'cookie_samesite' => 'Lax',
-    'cookie_secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
-    'use_strict_mode' => true,
-]);
-
-// One-time success message set before the redirect (Post/Redirect/Get).
-$msg = is_string($_SESSION['flash'] ?? null) ? $_SESSION['flash'] : '';
-$msgClass = 'alert-success';
-unset($_SESSION['flash']);
-
+$msg = '';
 $form = new ContactMessage('', '', '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -51,13 +31,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     };
 
     if ($error === null) {
-        $_SESSION['flash'] = 'Your email has been sent';
-        header('Location: /', true, 303);
+        // Post/Redirect/Get: the success page is its own URL, so a refresh cannot re-send the mail.
+        $_SESSION['sent'] = true;
+        header('Location: /sent.php', true, 303);
         exit;
     }
 
     $msg = $error;
-    $msgClass = 'alert-danger';
+} else {
+    unset($_SESSION['sent']); // opening the form again resets the success page
 }
 
+$view = __DIR__ . '/../templates/form.php';
 require __DIR__ . '/../templates/layout.php';

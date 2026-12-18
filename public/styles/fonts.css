@@ -1,0 +1,36 @@
+/*
+ * Self-hosted fallback copies of the Google fonts (latin subset, OFL-1.1, see ../fonts/LICENSE.md).
+ * Distinct family names on purpose: they never merge with the Google-loaded "Bebas Neue"/"Poppins",
+ * and app.css lists them after the Google names, so they are only used when Google Fonts fails.
+ */
+@font-face {
+  font-family: "Bebas Neue Local";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/bebas-neue-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins Local";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins Local";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins Local";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2");
+}

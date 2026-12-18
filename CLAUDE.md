@@ -29,15 +29,17 @@ composer lint      # php -l on all PHP files
 
 Only `public/` is the web docroot; `src/`, `templates/`, `vendor/` are outside it.
 
-- `public/index.php`: entry point. Sets security headers (CSP allows only jsDelivr CSS, Google Fonts and `data:` images, which Bootswatch Cosmo needs), starts the session, handles POST, renders `templates/layout.php`. Success uses Post/Redirect/Get with a one-time `$_SESSION['flash']`, so a refresh cannot re-send mail.
+- `src/bootstrap.php`: shared start-up required by both pages: autoload, phpdotenv, security headers, `session_start`. CSP is strict: `script-src 'self'`, `style-src 'self'` + jsDelivr + Google Fonts, `font-src 'self'` + gstatic, `img-src data:`. **No inline `<script>` and no `style=""` attributes anywhere**: use classes in `public/styles/app.css` and files in `public/js/`.
+- `public/index.php`: the form page. Handles POST, renders `templates/layout.php` with `$view = templates/form.php`. On success it sets `$_SESSION['sent']` and redirects (303) to `/sent.php`; a GET of the form clears the flag.
+- `public/sent.php`: "Message sent" page (`templates/sent.php`). Redirects to `/` unless `$_SESSION['sent']` is set, so it can't be opened directly. A refresh keeps showing it and sends nothing.
 - `src/` (namespace `Kari\ContactForm`, PSR-4): `ContactMessage` (readonly value object: `fromInput()` trims, `validate()` uses Respect\Validation rules `blank`, `lengthLessThanOrEqual`, `email`), `Mailer` (builds subject/body/headers; transport closure defaults to `mail()`, tests inject a fake), `Csrf` (session token), `RateLimiter` (5 sends/hour per IP, file store in `sys_get_temp_dir()/contact-form-rl`, single server only).
 - `src/functions.php`: global `e()` HTML escaper, autoloaded via `files`. Escape at output with `e()`, never on input.
-- `public/js/alert.js`: the page's only JS (close button on alerts, success alert auto-hides after 5 s). CSP is `script-src 'self'`: no inline or third-party scripts.
-- `templates/layout.php` (page shell) includes `templates/form.php` (alert + form). Templates use `$form` (`ContactMessage`), `$msg`, `$msgClass` from `public/index.php`.
+- `public/js/theme.js`: dark/light toggle. Loaded **blocking in `<head>`** so `data-bs-theme` is set before first paint (saved choice in `localStorage`, else system preference). `public/js/alert.js` (deferred): close button on alerts. These are the page's only JS.
+- `templates/layout.php` (page shell, navbar with the theme toggle) includes the inner template given in `$view`. Templates use `$form` (`ContactMessage`) and `$msg` from `public/index.php`.
 - `tests/`: Pest. `tests/Unit/` has one file per `src/` class (closures with `it()`/`expect()`, datasets via `->with()`), `tests/ArchTest.php` holds architecture rules (final classes, strict types, banned functions). `tests/Pest.php` is the bootstrap. PHPStan reads Pest's extension from `phpstan.neon.dist`.
 
 Request checks in `public/index.php` run in this order (`match(true)`): CSRF token, honeypot `website` field (bots get a fake success), validation, recipient configured, rate limit, send.
 
-Mail safety: name goes into the Subject (CR/LF stripped, `mb_encode_mimeheader`); the visitor email is validated with `FILTER_VALIDATE_EMAIL` (rejects CR/LF) before use in `Reply-To`; `From` is a fixed address.
+Mail safety: name goes into the Subject (CR/LF stripped, `mb_encode_mimeheader`); the visitor email is validated with Respect's `email` rule (rejects CR/LF, covered by a test) before use in `Reply-To`; `From` is a fixed address.
 
-Styling: Bootswatch Cosmo 5.3.8 from jsDelivr, with an SRI hash in `templates/layout.php`. Update the hash when changing the version.
+Styling: plain Bootstrap 5.3.9 from jsDelivr (SRI hash in `templates/layout.php`; update the hash when changing the version) plus the GTA VI-inspired Vice City theme. Load order matters: Bootstrap, `public/styles/fonts.css`, `public/styles/gta-vi-theme.css`, `public/styles/app.css`. The theme file is portable and not edited; app-specific rules, light mode (`[data-bs-theme="light"]`), animations and the font variables are overridden in `app.css`. Fonts: Google Fonts first (`Bebas Neue`, `Poppins`), self-hosted woff2 copies in `public/fonts/` under distinct family names (`... Local`) as fallback (OFL, see `public/fonts/LICENSE.md`). Animations must stay inside the `prefers-reduced-motion` handling at the end of `app.css` (the success check mark is shown, not hidden, when motion is reduced).
