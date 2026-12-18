@@ -1,0 +1,22 @@
+# Composer
+/vendor/
+composer.phar
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.phpunit.result.cache
+.phpunit.cache/
+.php-cs-fixer.cache
+/coverage/
+
+# Logs
+*.log
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

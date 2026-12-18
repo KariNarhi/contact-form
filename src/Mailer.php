@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Kari\ContactForm;
+
+final class Mailer
+{
+    /** @var \Closure(string, string, string, array<string, string>): bool */
+    private readonly \Closure $transport;
+
+    /** @param (\Closure(string, string, string, array<string, string>): bool)|null $transport defaults to mail() */
+    public function __construct(
+        private readonly string $to,
+        private readonly string $from,
+        ?\Closure $transport = null,
+    ) {
+        $this->transport = $transport ?? mail(...);
+    }
+
+    public function send(ContactMessage $contact): bool
+    {
+        // Name goes into the Subject header: strip CR/LF to prevent header injection.
+        $name = str_replace(["\r", "\n"], ' ', $contact->name);
+        $subject = mb_encode_mimeheader('Contact Request From ' . $name, 'UTF-8', 'B');
+
+        $body = '<h2>Contact Request</h2>'
+            . '<h4>Name</h4><p>' . e($contact->name) . '</p>'
+            . '<h4>Email</h4><p>' . e($contact->email) . '</p>'
+            . '<h4>Message</h4><p>' . nl2br(e($contact->message)) . '</p>';
+
+        // Fixed From address; visitor's address as Reply-To (a spoofed From fails SPF/DMARC).
+        $headers = [
+            'MIME-Version' => '1.0',
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'From' => $this->from,
+            'Reply-To' => $contact->email,
+        ];
+
+        return ($this->transport)($this->to, $subject, $body, $headers);
+    }
+}

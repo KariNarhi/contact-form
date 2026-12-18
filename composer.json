@@ -1,0 +1,60 @@
+{
+  "name": "kari/contact-form",
+  "description": "PHP Practice Form",
+  "type": "project",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Kari Närhi",
+      "email": "Kari.Narhi24@hotmail.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.4",
+    "ext-mbstring": "*"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.95",
+    "pestphp/pest": "^5.4",
+    "phpstan/phpstan": "^2.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "Kari\\ContactForm\\": "src/"
+    },
+    "files": [
+      "src/functions.php"
+    ]
+  },
+  "config": {
+    "process-timeout": 0,
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    }
+  },
+  "scripts": {
+    "serve": "php -S localhost:8000 -t public",
+    "lint": "find public src templates tests -name '*.php' -print0 | xargs -0 -n1 php -l",
+    "test": "pest",
+    "analyse": "phpstan analyse --memory-limit=512M",
+    "cs": "php-cs-fixer fix --dry-run --diff",
+    "cs:fix": "php-cs-fixer fix",
+    "check": [
+      "@composer validate --no-check-publish",
+      "@lint",
+      "@cs",
+      "@analyse",
+      "@test"
+    ]
+  },
+  "scripts-descriptions": {
+    "serve": "Run the dev server on http://localhost:8000 (set CONTACT_TO_EMAIL to send mail)",
+    "lint": "Syntax-check all PHP files",
+    "test": "Run Pest tests",
+    "analyse": "Run PHPStan static analysis",
+    "cs": "Check coding style (PER-CS), no changes",
+    "cs:fix": "Fix coding style",
+    "check": "Validate, lint, style, analyse and test"
+  }
+}
