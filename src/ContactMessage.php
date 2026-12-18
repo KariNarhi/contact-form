@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kari\ContactForm;
 
+use Respect\Validation\ValidatorBuilder as v;
+
 final readonly class ContactMessage
 {
     public const MAX_NAME = 100;
@@ -27,20 +29,21 @@ final readonly class ContactMessage
     /** @return string|null error message, or null when valid */
     public function validate(): ?string
     {
-        if ($this->name === '' || $this->email === '' || $this->message === '') {
+        $blank = v::blank();
+        if ($blank->isValid($this->name) || $blank->isValid($this->email) || $blank->isValid($this->message)) {
             return 'Please fill all fields';
         }
 
         if (
-            mb_strlen($this->name) > self::MAX_NAME
-            || mb_strlen($this->email) > self::MAX_EMAIL
-            || mb_strlen($this->message) > self::MAX_MESSAGE
+            !v::lengthLessThanOrEqual(self::MAX_NAME)->isValid($this->name)
+            || !v::lengthLessThanOrEqual(self::MAX_EMAIL)->isValid($this->email)
+            || !v::lengthLessThanOrEqual(self::MAX_MESSAGE)->isValid($this->message)
         ) {
             return 'Input is too long';
         }
 
-        // Also rejects CR/LF, so a validated email is safe in mail headers.
-        if (filter_var($this->email, FILTER_VALIDATE_EMAIL) === false) {
+        // Also rejects CR/LF (covered by a test), so a validated email is safe in mail headers.
+        if (!v::email()->isValid($this->email)) {
             return 'Please use a valid email';
         }
 

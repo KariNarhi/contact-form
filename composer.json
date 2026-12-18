@@ -10,8 +10,10 @@
     }
   ],
   "require": {
-    "php": ">=8.4",
-    "ext-mbstring": "*"
+    "php": ">=8.5",
+    "ext-mbstring": "*",
+    "respect/validation": "^3.1",
+    "vlucas/phpdotenv": "^5.8"
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.95",
@@ -35,6 +37,7 @@
   },
   "scripts": {
     "serve": "php -S localhost:8000 -t public",
+    "serve:mail": "php -d sendmail_path='mailpit sendmail -t -i' -S localhost:8000 -t public",
     "lint": "find public src templates tests -name '*.php' -print0 | xargs -0 -n1 php -l",
     "test": "pest",
     "analyse": "phpstan analyse --memory-limit=512M",
@@ -55,6 +58,7 @@
     "analyse": "Run PHPStan static analysis",
     "cs": "Check coding style (PER-CS), no changes",
     "cs:fix": "Fix coding style",
-    "check": "Validate, lint, style, analyse and test"
+    "check": "Validate, lint, style, analyse and test",
+    "serve:mail": "Dev server with mail caught by Mailpit (UI: http://localhost:8025)"
   }
 }

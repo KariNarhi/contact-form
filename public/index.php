@@ -9,9 +9,12 @@ use Kari\ContactForm\RateLimiter;
 
 require __DIR__ . '/../vendor/autoload.php';
 
-// Page only needs the Bootswatch stylesheet (+ its Google font and data: SVG icons).
+// .env is optional; variables exported in the shell win over it.
+Dotenv\Dotenv::createUnsafeImmutable(dirname(__DIR__))->safeLoad();
+
+// Page needs the Bootswatch stylesheet (+ its Google font and data: SVG icons) and its own /js/alert.js.
 header("Content-Security-Policy: default-src 'none'; style-src https://cdn.jsdelivr.net https://fonts.googleapis.com; "
-    . "font-src https://fonts.gstatic.com; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    . "font-src https://fonts.gstatic.com; img-src data:; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 

@@ -1,6 +1,7 @@
 <?php if ($msg !== '') : ?>
-<div class="alert <?= e($msgClass) ?>" role="alert">
+<div class="alert <?= e($msgClass) ?> alert-dismissible fade show" role="alert">
     <?= e($msg) ?>
+    <button type="button" class="btn-close" aria-label="Close"></button>
 </div>
 <?php endif; ?>
 <form action="" method="post">
