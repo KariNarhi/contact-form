@@ -13,23 +13,26 @@ it('trims input and ignores non-string values', function () {
 });
 
 it('accepts a valid message', function () {
-    expect((new ContactMessage('A', 'a@b.fi', 'hi'))->validate())->toBeNull();
+    expect((new ContactMessage('A', 'a@b.fi', 'hi'))->errors())->toBe([]);
 });
 
 it('accepts name and message exactly at the length limits (counted in characters)', function () {
     $m = new ContactMessage(str_repeat('ä', ContactMessage::MAX_NAME), 'a@b.fi', str_repeat('m', ContactMessage::MAX_MESSAGE));
 
-    expect($m->validate())->toBeNull();
+    expect($m->errors())->toBe([]);
 });
 
-it('rejects invalid messages', function (ContactMessage $message, string $error) {
-    expect($message->validate())->toBe($error);
+it('reports the error per field', function (ContactMessage $message, array $errors) {
+    expect($message->errors())->toBe($errors);
 })->with([
-    'empty name' => [fn() => new ContactMessage('', 'a@b.fi', 'm'), 'Please fill all fields'],
-    'empty message' => [fn() => new ContactMessage('A', 'a@b.fi', ''), 'Please fill all fields'],
-    'bad email' => [fn() => new ContactMessage('A', 'nope', 'm'), 'Please use a valid email'],
-    'email with CRLF' => [fn() => new ContactMessage('A', "a@b.fi\r\nBcc: x@y.z", 'm'), 'Please use a valid email'],
-    'whitespace only' => [fn() => ContactMessage::fromInput(['name' => '   ', 'email' => 'a@b.fi', 'message' => 'm']), 'Please fill all fields'],
-    'name too long' => [fn() => new ContactMessage(str_repeat('a', 101), 'a@b.fi', 'm'), 'Input is too long'],
-    'message too long' => [fn() => new ContactMessage('A', 'a@b.fi', str_repeat('m', 5001)), 'Input is too long'],
+    'empty name' => [fn() => new ContactMessage('', 'a@b.fi', 'm'), ['name' => 'error.required']],
+    'empty message' => [fn() => new ContactMessage('A', 'a@b.fi', ''), ['message' => 'error.required']],
+    'bad email' => [fn() => new ContactMessage('A', 'nope', 'm'), ['email' => 'error.invalid_email']],
+    'email with CRLF' => [fn() => new ContactMessage('A', "a@b.fi\r\nBcc: x@y.z", 'm'), ['email' => 'error.invalid_email']],
+    'whitespace only' => [fn() => ContactMessage::fromInput(['name' => '   ', 'email' => 'a@b.fi', 'message' => 'm']), ['name' => 'error.required']],
+    'name too long' => [fn() => new ContactMessage(str_repeat('a', 101), 'a@b.fi', 'm'), ['name' => 'error.too_long']],
+    'message too long' => [fn() => new ContactMessage('A', 'a@b.fi', str_repeat('m', 5001)), ['message' => 'error.too_long']],
+    'empty email is "required", not "invalid"' => [fn() => new ContactMessage('A', '', 'm'), ['email' => 'error.required']],
+    'everything empty' => [fn() => new ContactMessage('', '', ''), ['name' => 'error.required', 'email' => 'error.required', 'message' => 'error.required']],
+    'several problems at once' => [fn() => new ContactMessage('', 'nope', str_repeat('m', 5001)), ['name' => 'error.required', 'email' => 'error.invalid_email', 'message' => 'error.too_long']],
 ]);

@@ -26,27 +26,29 @@ final readonly class ContactMessage
         return new self($get('name'), $get('email'), $get('message'));
     }
 
-    /** @return string|null error message, or null when valid */
-    public function validate(): ?string
+    /**
+     * @return array<string, string> field name => translation key (error.*); empty when valid
+     */
+    public function errors(): array
     {
-        $blank = v::blank();
-        if ($blank->isValid($this->name) || $blank->isValid($this->email) || $blank->isValid($this->message)) {
-            return 'Please fill all fields';
+        $fields = [
+            'name' => [$this->name, self::MAX_NAME],
+            'email' => [$this->email, self::MAX_EMAIL],
+            'message' => [$this->message, self::MAX_MESSAGE],
+        ];
+
+        $errors = [];
+        foreach ($fields as $field => [$value, $max]) {
+            if (v::blank()->isValid($value)) {
+                $errors[$field] = 'error.required';
+            } elseif (!v::lengthLessThanOrEqual($max)->isValid($value)) {
+                $errors[$field] = 'error.too_long';
+            } elseif ($field === 'email' && !v::email()->isValid($value)) {
+                // Also rejects CR/LF (covered by a test), so a validated email is safe in mail headers.
+                $errors[$field] = 'error.invalid_email';
+            }
         }
 
-        if (
-            !v::lengthLessThanOrEqual(self::MAX_NAME)->isValid($this->name)
-            || !v::lengthLessThanOrEqual(self::MAX_EMAIL)->isValid($this->email)
-            || !v::lengthLessThanOrEqual(self::MAX_MESSAGE)->isValid($this->message)
-        ) {
-            return 'Input is too long';
-        }
-
-        // Also rejects CR/LF (covered by a test), so a validated email is safe in mail headers.
-        if (!v::email()->isValid($this->email)) {
-            return 'Please use a valid email';
-        }
-
-        return null;
+        return $errors;
     }
 }

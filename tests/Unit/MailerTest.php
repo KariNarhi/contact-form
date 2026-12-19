@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Kari\ContactForm\ContactMessage;
 use Kari\ContactForm\Mailer;
+use Kari\ContactForm\Translation;
 
 /** @return array{to: string, subject: string, body: string, headers: array<string, string>} */
 function sendCaptured(ContactMessage $message): array
@@ -12,6 +13,7 @@ function sendCaptured(ContactMessage $message): array
     $mailer = new Mailer(
         'to@example.com',
         'from@example.com',
+        Translation::translator(Translation::MAIL_LOCALE),
         function (string $to, string $subject, string $body, array $headers) use (&$sent): bool {
             $sent = ['to' => $to, 'subject' => $subject, 'body' => $body, 'headers' => $headers];
 
@@ -37,6 +39,14 @@ it('cannot inject headers through the name', function () {
 
     expect($sent['subject'])->not->toContain("\r");
     expect($sent['subject'])->not->toContain("\n");
+});
+
+it('writes the email in the owner\'s language (Finnish), with the visitor name in the subject', function () {
+    $sent = sendCaptured(new ContactMessage('Kari', 'v@visitor.fi', 'hi'));
+
+    expect(mb_decode_mimeheader($sent['subject']))->toBe('Yhteydenotto: Kari')
+        ->and($sent['body'])->toContain('<h2>Yhteydenotto</h2>')
+        ->and($sent['body'])->toContain('<h4>Sähköposti</h4>');
 });
 
 it('MIME-encodes a non-ASCII subject', function () {

@@ -23,3 +23,17 @@ session_start([
     'cookie_secure' => ($_SERVER['HTTPS'] ?? '') === 'on',
     'use_strict_mode' => true,
 ]);
+
+// Language: explicit ?lang (remembered in the session), else the browser's Accept-Language, else English.
+$lang = $_GET['lang'] ?? null;
+if (is_string($lang) && in_array($lang, Kari\ContactForm\Translation::SUPPORTED, true)) {
+    $_SESSION['locale'] = $lang;
+}
+$acceptLanguage = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '';
+Kari\ContactForm\Translation::init(Kari\ContactForm\Translation::resolve(
+    $lang,
+    $_SESSION['locale'] ?? null,
+    is_string($acceptLanguage) ? $acceptLanguage : '',
+));
+header('Content-Language: ' . Kari\ContactForm\Translation::locale());
+header('Vary: Accept-Language');

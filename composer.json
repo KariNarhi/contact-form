@@ -13,6 +13,7 @@
     "php": ">=8.5",
     "ext-mbstring": "*",
     "respect/validation": "^3.1",
+    "symfony/translation": "^8.2",
     "vlucas/phpdotenv": "^5.8"
   },
   "require-dev": {

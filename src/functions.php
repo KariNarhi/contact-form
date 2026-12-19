@@ -7,3 +7,13 @@ function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+/**
+ * Translate a key for the current request locale (translations/messages.<locale>.json).
+ *
+ * @param array<string, string> $params placeholders such as ['%name%' => 'Kari']
+ */
+function t(string $id, array $params = []): string
+{
+    return Kari\ContactForm\Translation::trans($id, $params);
+}

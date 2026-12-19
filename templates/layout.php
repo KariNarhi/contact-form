@@ -1,15 +1,22 @@
+<?php
+use Kari\ContactForm\Translation;
+
+$locale = Translation::locale();
+$languages = ['fi' => 'Suomi', 'en' => 'English']; // native names, shown in every language
+?>
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="<?= e($locale) ?>" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#3b146b">
-    <title>Contact</title>
+    <title><?= e(t('site.title')) ?></title>
     <link rel="icon" href="data:,">
     <!-- Blocking on purpose: sets the saved theme before first paint, so there is no flash. -->
     <script src="/js/theme.js"></script>
     <script src="/js/alert.js" defer></script>
+    <script src="/js/validate.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
@@ -25,11 +32,20 @@
 <body class="app-body">
 
     <nav class="navbar navbar-dark app-nav">
-        <div class="container app-main d-flex justify-content-between align-items-center">
-            <a href="/" class="navbar-brand">Contact</a>
-            <button type="button" class="btn btn-clear theme-toggle" id="theme-toggle" aria-pressed="false">
-                <span aria-hidden="true">&#9728;</span> Light mode
-            </button>
+        <div class="container app-main d-flex justify-content-between align-items-center gap-2">
+            <a href="/" class="navbar-brand"><?= e(t('nav.brand')) ?></a>
+            <div class="d-flex align-items-center gap-2">
+                <div class="lang-switch" role="group" aria-label="<?= e(t('nav.language')) ?>">
+                    <?php foreach ($languages as $code => $name) : ?>
+                        <a href="?lang=<?= e($code) ?>" lang="<?= e($code) ?>" hreflang="<?= e($code) ?>"
+                            aria-label="<?= e($name) ?>"
+                            <?= $code === $locale ? 'class="is-active" aria-current="true"' : '' ?>><?= e(strtoupper($code)) ?></a>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="btn btn-clear theme-toggle" id="theme-toggle" aria-pressed="false">
+                    <span aria-hidden="true">&#9728;</span> <?= e(t('nav.light_mode')) ?>
+                </button>
+            </div>
         </div>
     </nav>
     <main class="container app-main py-4 py-md-5">

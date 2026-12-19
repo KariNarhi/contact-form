@@ -6,27 +6,29 @@ use Kari\ContactForm\ContactMessage;
 use Kari\ContactForm\Csrf;
 use Kari\ContactForm\Mailer;
 use Kari\ContactForm\RateLimiter;
+use Kari\ContactForm\Translation;
 
 require __DIR__ . '/../src/bootstrap.php';
 
 $msg = '';
+$fieldErrors = [];
 $form = new ContactMessage('', '', '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = ContactMessage::fromInput($_POST);
-    $invalid = $form->validate();
+    $errors = $form->errors();
     $to = getenv('CONTACT_TO_EMAIL') ?: '';
     $csrf = is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : '';
     $honeypot = is_string($_POST['website'] ?? null) && $_POST['website'] !== '';
 
     $error = match (true) {
-        !Csrf::isValid($csrf) => 'Session expired, please try again',
+        !Csrf::isValid($csrf) => 'error.csrf',
         $honeypot => null, // bot: fake success so it learns nothing
-        $invalid !== null => $invalid,
-        $to === '' => 'Mail is not configured (set CONTACT_TO_EMAIL)',
+        $errors !== [] => 'fields', // shown under the fields, not as a top alert
+        $to === '' => 'error.not_configured',
         (new RateLimiter(sys_get_temp_dir() . '/contact-form-rl'))->tooMany($_SERVER['REMOTE_ADDR'] ?? '')
-            => 'Too many messages, try again later',
-        !(new Mailer($to, getenv('CONTACT_FROM_EMAIL') ?: $to))->send($form) => 'Your email was not sent',
+            => 'error.rate_limit',
+        !(new Mailer($to, getenv('CONTACT_FROM_EMAIL') ?: $to, Translation::translator(Translation::MAIL_LOCALE)))->send($form) => 'error.send_failed',
         default => null,
     };
 
@@ -37,7 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $msg = $error;
+    if ($error === 'fields') {
+        $fieldErrors = array_map(static fn(string $key): string => t($key), $errors);
+    } else {
+        $msg = t($error);
+    }
 } else {
     unset($_SESSION['sent']); // opening the form again resets the success page
 }

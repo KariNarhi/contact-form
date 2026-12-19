@@ -48,6 +48,34 @@ body.app-body {
   font-size: 1.1rem;
 }
 
+.lang-switch {
+  display: inline-flex;
+  border: 2px solid var(--warm-yellow);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.lang-switch a {
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  color: var(--warm-yellow);
+  text-decoration: none;
+  background: rgba(59, 20, 107, 0.75);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-switch a:hover,
+.lang-switch a:focus-visible {
+  background: rgba(255, 180, 88, 0.25);
+}
+
+.lang-switch a.is-active {
+  color: var(--deep-violet);
+  background: var(--warm-yellow);
+}
+
 .theme-toggle.is-active {
   color: var(--deep-violet);
   background: var(--warm-yellow);
@@ -107,6 +135,32 @@ body.app-body {
   --bs-alert-bg: rgba(243, 106, 120, 0.16);
   --bs-alert-color: #ffd9de;
   --bs-alert-border-color: rgba(243, 106, 120, 0.6);
+}
+
+/* ---------- Inline validation messages (our own, instead of the browser's bubbles) ---------- */
+.form-control.app-input.is-invalid {
+  border-color: var(--coral-pink);
+}
+
+.form-control.app-input.is-invalid:focus {
+  border-color: var(--coral-pink);
+  box-shadow: 0 0 0 0.2rem rgba(243, 106, 120, 0.35);
+}
+
+.invalid-feedback {
+  margin-top: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffb3bb;
+  animation: rise 0.25s ease-out both;
+}
+
+[data-bs-theme="light"] .invalid-feedback {
+  color: #b3122a;
+}
+
+[data-bs-theme="light"] .form-control.app-input.is-invalid {
+  border-color: #d6293e;
 }
 
 /* Staggered entrance for form fields and success-page items. */

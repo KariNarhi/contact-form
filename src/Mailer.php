@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Kari\ContactForm;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 final class Mailer
 {
     /** @var \Closure(string, string, string, array<string, string>): bool */
@@ -13,6 +15,7 @@ final class Mailer
     public function __construct(
         private readonly string $to,
         private readonly string $from,
+        private readonly TranslatorInterface $translator,
         ?\Closure $transport = null,
     ) {
         $this->transport = $transport ?? mail(...);
@@ -22,12 +25,12 @@ final class Mailer
     {
         // Name goes into the Subject header: strip CR/LF to prevent header injection.
         $name = str_replace(["\r", "\n"], ' ', $contact->name);
-        $subject = mb_encode_mimeheader('Contact Request From ' . $name, 'UTF-8', 'B');
+        $subject = mb_encode_mimeheader($this->translator->trans('mail.subject', ['%name%' => $name]), 'UTF-8', 'B');
 
-        $body = '<h2>Contact Request</h2>'
-            . '<h4>Name</h4><p>' . e($contact->name) . '</p>'
-            . '<h4>Email</h4><p>' . e($contact->email) . '</p>'
-            . '<h4>Message</h4><p>' . nl2br(e($contact->message)) . '</p>';
+        $body = '<h2>' . e($this->translator->trans('mail.heading')) . '</h2>'
+            . '<h4>' . e($this->translator->trans('mail.name')) . '</h4><p>' . e($contact->name) . '</p>'
+            . '<h4>' . e($this->translator->trans('mail.email')) . '</h4><p>' . e($contact->email) . '</p>'
+            . '<h4>' . e($this->translator->trans('mail.message')) . '</h4><p>' . nl2br(e($contact->message)) . '</p>';
 
         // Fixed From address; visitor's address as Reply-To (a spoofed From fails SPF/DMARC).
         $headers = [
