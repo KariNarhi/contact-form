@@ -1,9 +1,14 @@
+# Static analysis (composer analyse). The includes teach PHPStan about Pest.
 includes:
+  # Pest's types for it(), expect() and friends.
   - vendor/pestphp/pest/extension.neon
+  # Pest-specific PHPStan checks.
   - vendor/pestphp/pest/phpstan-pest-extension.neon
 
 parameters:
+  # Strictness 0-10; 8 also reports calls on possibly-null values.
   level: 8
+  # Directories to analyse (templates/ is left out: its variables come from the including file).
   paths:
     - src
     - public

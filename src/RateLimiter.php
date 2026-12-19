@@ -23,6 +23,7 @@ final class RateLimiter
             return false; // cannot store state: fail open rather than block everyone
         }
 
+        // One file per key (hashed IP), holding a JSON list of send timestamps; locked while updated.
         $fh = fopen($this->dir . '/' . hash('sha256', $key), 'c+');
         if ($fh === false) {
             return false;
@@ -41,6 +42,7 @@ final class RateLimiter
             $times[] = $now;
         }
 
+        // Write the pruned list back and release the lock.
         ftruncate($fh, 0);
         rewind($fh);
         fwrite($fh, json_encode($times, JSON_THROW_ON_ERROR));

@@ -11,6 +11,7 @@ if (form) {
         invalidEmail: form.dataset.msgInvalidEmail,
     };
 
+    // Error text for one field, or null. Mirrors ContactMessage::errors().
     const problem = (field) => {
         const value = field.value.trim(); // whitespace-only counts as empty, like on the server
         if (value === '') {
@@ -25,6 +26,7 @@ if (form) {
         return null;
     };
 
+    // The .invalid-feedback element under the field, shared with server-rendered errors.
     const feedback = (field) => document.getElementById(field.getAttribute('aria-describedby'));
 
     const show = (field, text) => {
@@ -39,6 +41,7 @@ if (form) {
         feedback(field).textContent = '';
     };
 
+    // Block the request if any field fails; focus the first bad one.
     form.addEventListener('submit', (event) => {
         let first = null;
         for (const field of fields) {

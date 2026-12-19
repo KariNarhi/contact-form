@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// RateLimiter: limit and expiry, using a throwaway directory under the system temp dir.
+
 use Kari\ContactForm\RateLimiter;
 
 function rateLimiterDir(): string

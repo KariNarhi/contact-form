@@ -6,6 +6,7 @@ namespace Kari\ContactForm;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/** Turns a validated ContactMessage into an HTML email to the site owner. */
 final class Mailer
 {
     /** @var \Closure(string, string, string, array<string, string>): bool */
@@ -21,12 +22,14 @@ final class Mailer
         $this->transport = $transport ?? mail(...);
     }
 
+    /** Builds subject, body and headers; returns what the transport reports. */
     public function send(ContactMessage $contact): bool
     {
         // Name goes into the Subject header: strip CR/LF to prevent header injection.
         $name = str_replace(["\r", "\n"], ' ', $contact->name);
         $subject = mb_encode_mimeheader($this->translator->trans('mail.subject', ['%name%' => $name]), 'UTF-8', 'B');
 
+        // Visitor input is escaped here, at output, not when it is read.
         $body = '<h2>' . e($this->translator->trans('mail.heading')) . '</h2>'
             . '<h4>' . e($this->translator->trans('mail.name')) . '</h4><p>' . e($contact->name) . '</p>'
             . '<h4>' . e($this->translator->trans('mail.email')) . '</h4><p>' . e($contact->email) . '</p>'

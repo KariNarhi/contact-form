@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Csrf: token issue and check, with $_SESSION reset before each test.
+
 use Kari\ContactForm\Csrf;
 
 beforeEach(function () {

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Translation: language file parity, keys used in code, locale resolution.
+
 use Kari\ContactForm\Translation;
 
 /** @return array<mixed> */

@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// Front controller of the form page (URL /).
+// GET: render the empty form. POST: check and mail it, then redirect to /sent.php.
+
 use Kari\ContactForm\ContactMessage;
 use Kari\ContactForm\Csrf;
 use Kari\ContactForm\Mailer;
@@ -10,17 +13,22 @@ use Kari\ContactForm\Translation;
 
 require __DIR__ . '/../src/bootstrap.php';
 
+// Data handed to templates/form.php: top alert, per-field errors, typed values.
 $msg = '';
 $fieldErrors = [];
 $form = new ContactMessage('', '', '');
 
+// bootstrap.php has already loaded .env, started the session and picked the language.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Raw POST -> trimmed value object; it also refills the form if something fails.
     $form = ContactMessage::fromInput($_POST);
     $errors = $form->errors();
     $to = getenv('CONTACT_TO_EMAIL') ?: '';
     $csrf = is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : '';
     $honeypot = is_string($_POST['website'] ?? null) && $_POST['website'] !== '';
 
+    // Checks run top to bottom; the first true arm wins. null = success.
+    // Order: CSRF, honeypot, fields, recipient, rate limit, send (the last arm sends the mail).
     $error = match (true) {
         !Csrf::isValid($csrf) => 'error.csrf',
         $honeypot => null, // bot: fake success so it learns nothing
@@ -39,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // Failure: translate the keys, then fall through to render the form again.
     if ($error === 'fields') {
         $fieldErrors = array_map(static fn(string $key): string => t($key), $errors);
     } else {
@@ -48,5 +57,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     unset($_SESSION['sent']); // opening the form again resets the success page
 }
 
+// layout.php draws the page shell and includes $view inside it.
 $view = __DIR__ . '/../templates/form.php';
 require __DIR__ . '/../templates/layout.php';

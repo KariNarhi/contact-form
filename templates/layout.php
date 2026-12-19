@@ -1,4 +1,6 @@
 <?php
+// Page shell shared by index.php and sent.php; the caller sets $view to the inner template.
+// CSS order matters: Bootstrap, fonts, theme, app overrides.
 use Kari\ContactForm\Translation;
 
 $locale = Translation::locale();
@@ -49,7 +51,7 @@ $languages = ['fi' => 'Suomi', 'en' => 'English']; // native names, shown in eve
         </div>
     </nav>
     <main class="container app-main py-4 py-md-5">
-        <?php require $view; ?>
+        <?php require $view; /* form.php or sent.php */ ?>
     </main>
 
 </body>

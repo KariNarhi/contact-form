@@ -6,6 +6,7 @@ namespace Kari\ContactForm;
 
 use Respect\Validation\ValidatorBuilder as v;
 
+/** One submitted form: built from POST by index.php, validated here, sent by Mailer. */
 final readonly class ContactMessage
 {
     public const MAX_NAME = 100;

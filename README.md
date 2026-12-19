@@ -64,6 +64,8 @@ Submit the form, then read the message at <http://localhost:8025>.
 
 ## Project structure
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full file tree and request flow.
+
 ```
 public/index.php      Form page: POST handling, then redirect to sent.php on success
 public/sent.php       "Message sent" page (only reachable right after a send)

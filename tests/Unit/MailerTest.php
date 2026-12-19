@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// Mailer: headers, subject and body; a fake transport captures the mail, nothing is sent.
+
 use Kari\ContactForm\ContactMessage;
 use Kari\ContactForm\Mailer;
 use Kari\ContactForm\Translation;

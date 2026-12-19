@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+// Global helpers for templates and classes; autoloaded by Composer ("files").
 /** Escape a value for HTML output. */
 function e(string $value): string
 {

@@ -19,7 +19,7 @@ composer cs        # PHP-CS-Fixer (PER-CS) dry run; composer cs:fix applies
 composer lint      # php -l on all PHP files
 ```
 
-- Config comes from `.env` (phpdotenv, loaded in `public/index.php`; `.env` is git-ignored, `.env.example` is committed). Variables exported in the shell win over `.env`.
+- Config comes from `.env` (phpdotenv, loaded in `src/bootstrap.php`; `.env` is git-ignored, `.env.example` is committed). Variables exported in the shell win over `.env`.
 - `CONTACT_TO_EMAIL` (required): recipient. If unset, the form shows "Mail is not configured".
 - `CONTACT_FROM_EMAIL` (optional): `From:` address; defaults to the recipient.
 - `mail()` needs a working MTA/sendmail; locally use `composer serve:mail` (Mailpit). Without one the form shows "Your email was not sent".

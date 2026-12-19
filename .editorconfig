@@ -1,12 +1,22 @@
+# Shared editor settings: UTF-8, LF, 4 spaces (2 for JSON, YAML, NEON).
+# root: stop looking for .editorconfig files in parent directories.
 root = true
 
+# [*]: applies to every file.
 [*]
+# File encoding.
 charset = utf-8
+# Unix line endings on every OS.
 end_of_line = lf
+# Indent with spaces, not tabs.
 indent_style = space
+# Spaces per indent level.
 indent_size = 4
+# End every file with a newline.
 insert_final_newline = true
+# Strip spaces at line ends on save.
 trim_trailing_whitespace = true
 
+# Data and config formats use a narrower indent.
 [*.{json,yml,yaml,neon}]
 indent_size = 2

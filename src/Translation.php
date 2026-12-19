@@ -31,17 +31,20 @@ final class Translation
         return $translator;
     }
 
+    /** Called once by bootstrap.php with the resolved locale. */
     public static function init(string $locale): void
     {
         self::$locale = $locale;
         self::$current = self::translator($locale);
     }
 
+    /** Current request locale, used for the html lang attribute and headers. */
     public static function locale(): string
     {
         return self::$locale;
     }
 
+    // Reached through the global t() helper in functions.php.
     /** @param array<string, string> $params */
     public static function trans(string $id, array $params = []): string
     {

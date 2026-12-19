@@ -1,8 +1,10 @@
 # Composer
+# Installed by composer install.
 /vendor/
 composer.phar
 
 # Environment / secrets
+# Every .env variant is ignored, except the committed example.
 .env
 .env.*
 !.env.example
@@ -11,6 +13,7 @@ composer.phar
 .phpunit.result.cache
 .phpunit.cache/
 .php-cs-fixer.cache
+# Coverage reports.
 /coverage/
 
 # Logs

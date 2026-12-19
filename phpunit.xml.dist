@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Test runner config used by Pest (composer test); warnings and risky tests fail the run. -->
+<!--
+  bootstrap: file loaded before the tests (Composer autoloader).
+  cacheDirectory: where results are cached between runs (git-ignored).
+  colors: colored output.
+  failOnWarning: a run with warnings counts as failed.
+  failOnRisky: same for risky tests, such as a test with no assertions.
+-->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php"
@@ -6,6 +14,7 @@
          colors="true"
          failOnWarning="true"
          failOnRisky="true">
+  <!-- testsuites: where the tests live. -->
   <testsuites>
     <testsuite name="default">
       <directory>tests</directory>

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+// First file run by each public/*.php; afterwards $_SESSION, e() and t() are ready.
 // Shared start-up for every page in public/: autoload, .env, security headers, session.
 
 require __DIR__ . '/../vendor/autoload.php';

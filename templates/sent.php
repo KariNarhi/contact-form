@@ -1,3 +1,4 @@
+<?php /* "Message sent" panel, included by layout.php for public/sent.php. */ ?>
 <section class="app-panel text-center app-success">
     <svg class="app-check" viewBox="0 0 52 52" width="96" height="96" aria-hidden="true" focusable="false">
         <circle class="app-check-circle" cx="26" cy="26" r="24" fill="none" />

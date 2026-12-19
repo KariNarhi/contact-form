@@ -1,3 +1,13 @@
+<?php
+/*
+ * Contact form, included by layout.php. Posts back to public/index.php.
+ * In: $form (typed values), $msg (top alert), $fieldErrors (field => text).
+ *
+ * data-msg-* on <form>: translated error texts read by public/js/validate.js.
+ * Hidden "csrf" field: token, checked first in index.php.
+ * Hidden "website" field: honeypot; if filled, the sender is a bot.
+ */
+?>
 <h1 class="app-title mb-4"><?= e(t('form.heading')) ?></h1>
 <?php if ($msg !== '') : ?>
 <div class="alert alert-danger alert-dismissible fade show" role="alert">

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+// ContactMessage: input trimming and per-field validation errors.
+
 use Kari\ContactForm\ContactMessage;
 
 it('trims input and ignores non-string values', function () {
